@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmo Campus Run · Rileybytes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/webapp.css">
+</head>
+<body>
+    <header class="page-header">
+        <a class="brand" href="fromscratch.html">
+            <span class="brand-icon" aria-hidden="true">▶</span> Rileybytes
+        </a>
+        <span class="status"><span class="status-dot" aria-hidden="true"></span> Campus arcade</span>
+    </header>
+
+    <main class="error-page">
+        <div class="error-label">PROVO, UTAH · CAMPUS ARCADE</div>
+        <h1>Cosmo Campus Run.</h1>
+        <p class="intro">Even the internet needs a break sometimes. Play a game while you wait?</p>
+
+        <section class="runner" aria-label="Cosmo Campus Run game">
+            <div class="runner-hud">
+                <span class="preview-label">GO COUGS!</span>
+                <span>BEST <strong id="best-score">00000</strong></span>
+                <span>SCORE <strong id="current-score">00000</strong></span>
+            </div>
+            <canvas id="campus-game" width="900" height="360" tabindex="0" aria-label="Endless campus runner. Space or Up to jump, hold Down to duck, P to pause." aria-describedby="game-instructions">Your browser needs canvas support to play.</canvas>
+            <div class="runner-controls">
+                <button id="start-game" type="button">Start run</button>
+                <button id="jump-game" type="button">↑ Jump</button>
+                <button id="duck-game" type="button">↓ Hold to duck</button>
+                <button id="pause-game" type="button" disabled>Pause</button>
+            </div>
+        </section>
+        <p id="game-status" role="status" aria-live="polite">Ready for a campus run? Press Start run.</p>
+        <div class="error-details">
+            <div id="game-instructions">
+                <h2>How to run campus</h2>
+                <ul>
+                    <li>Space / ↑ to jump. Hold ↓ to duck.</li>
+                    <li>Use the buttons on touch screens. P pauses.</li>
+                    <li>The pace builds as you run. One collision ends your run.</li>
+                </ul>
+            </div>
+            <div class="connection-note">
+                <span class="note-label">CAMPUS HAZARDS</span>
+                <p>Jump: bicycles, scooters, sprinklers, book stacks, construction barriers.</p>
+                <p>Duck: flying birds and low campus banners.</p>
+            </div>
+        </div>
+        <div class="page-note">An unofficial BYU fan game. Your best score is saved in this browser when storage is available.</div>
+    </main>
+    <footer>
+        Return to
+        <a href="index.html">Homepage</a>
+        <a href="fromscratch.html">From Scratch</a>
+    </footer>
+    <script>
+(() => {
+    'use strict';
+    const canvas = document.getElementById('campus-game');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('current-score');
+    const bestEl = document.getElementById('best-score');
+    const status = document.getElementById('game-status');
+    const startButton = document.getElementById('start-game');
+    const pauseButton = document.getElementById('pause-game');
+    const W = 900, H = 360, ground = 300;
+    const hazards = [
+        { name: 'bicycle', w: 60, h: 38, action: 'jump' },
+        { name: 'bird', w: 42, h: 20, action: 'duck' },
+        { name: 'scooter', w: 44, h: 42, action: 'jump' },
+        { name: 'sprinkler', w: 30, h: 36, action: 'jump' },
+        { name: 'books', w: 38, h: 38, action: 'jump' },
+        { name: 'barrier', w: 52, h: 40, action: 'jump' },
+        { name: 'banner', w: 66, h: 24, action: 'duck' }
+    ];
+    let best = 0;
+    try { best = Math.max(0, Math.floor(Number(localStorage.getItem('cosmo-campus-best')) || 0)); } catch (_) { /* Storage may be unavailable. */ }
+    let state = 'ready', time = 0, distance = 0, speed = 250, spawnIn = 1.7;
+    let obstacles = [], lastType = -1, previous = 0, duckHeld = false, jumpQueued = false;
+    const player = { x: 100, y: ground, vy: 0 };
+    const pad = n => String(n).padStart(5, '0');
+    bestEl.textContent = pad(best);
+    function rect(x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+    function text(t, x, y, size = 14, color = '#dce8f4', align = 'left') {
+        ctx.fillStyle = color; ctx.font = `bold ${size}px monospace`; ctx.textAlign = align; ctx.fillText(t, x, y);
+    }
+    function saveBest() {
+        const score = Math.floor(distance / 12);
+        if (score > best) {
+            best = score; bestEl.textContent = pad(best);
+            try { localStorage.setItem('cosmo-campus-best', String(best)); } catch (_) { /* Keep session score. */ }
+        }
+    }
+    function start() {
+        state = 'running'; time = 0; distance = 0; speed = 250; spawnIn = 1.7;
+        obstacles = []; lastType = -1; player.y = ground; player.vy = 0; duckHeld = false; jumpQueued = false;
+        scoreEl.textContent = pad(0); startButton.textContent = 'Restart run';
+        pauseButton.disabled = false; pauseButton.textContent = 'Pause';
+        status.textContent = 'Go Cougs! Jump over ground obstacles and duck under birds and banners.';
+    }
+    function pause() {
+        if (state !== 'running' && state !== 'paused') return;
+        state = state === 'running' ? 'paused' : 'running'; duckHeld = false; jumpQueued = false;
+        pauseButton.textContent = state === 'paused' ? 'Resume' : 'Pause';
+        status.textContent = state === 'paused' ? 'Run paused. Press P or Resume to continue.' : 'Back on the campus trail!';
+    }
+    function jump() {
+        if (state === 'ready' || state === 'dead') start();
+        if (state === 'running') jumpQueued = true;
+    }
+    function playerBox() {
+        const crouch = duckHeld && player.y >= ground;
+        return { x: player.x + 6, y: player.y - (crouch ? 27 : 57), w: crouch ? 47 : 34, h: crouch ? 24 : 54 };
+    }
+    function overlap(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+    function update(dt) {
+        time += dt;
+        // A gentle speed curve approaches a playable top pace; there is no finish line.
+        speed = 250 + 350 * (1 - Math.exp(-time / 120));
+        distance += speed * dt;
+        if (jumpQueued && player.y >= ground) { player.vy = -650; duckHeld = false; }
+        jumpQueued = false;
+        player.vy += 1800 * dt; player.y += player.vy * dt;
+        if (player.y >= ground) { player.y = ground; player.vy = 0; }
+        spawnIn -= dt;
+        if (spawnIn <= 0) {
+            let type;
+            do { type = Math.floor(Math.random() * hazards.length); } while (type === lastType);
+            lastType = type;
+            const h = hazards[type];
+            obstacles.push({ ...h, x: W + 20, y: h.action === 'duck' ? ground - 56 : ground - h.h });
+            // Time-based separation leaves room to land and change actions at every speed.
+            spawnIn = 1.35 + Math.random() * .7 + h.w / speed;
+        }
+        for (const o of obstacles) {
+            o.x -= speed * dt;
+            const hitbox = { x: o.x + 5, y: o.y + 4, w: o.w - 10, h: o.h - 7 };
+            if (overlap(playerBox(), hitbox)) {
+                state = 'dead'; saveBest(); pauseButton.disabled = true; duckHeld = false;
+                status.textContent = `Run over: ${o.name}. Score ${Math.floor(distance / 12)}. ${o.action === 'duck' ? 'Duck under' : 'Jump over'} this obstacle next time. Press Space or Restart run.`;
+                break;
+            }
+        }
+        obstacles = obstacles.filter(o => o.x + o.w > -20);
+        scoreEl.textContent = pad(Math.floor(distance / 12));
+    }
+    function backdrop() {
+        rect(0, 0, W, H, '#18334f');
+        rect(730, 30, 38, 38, '#d7e0d1');
+        // Stepped Wasatch ridgeline and snow above Provo.
+        const shift = (distance * .035) % 900;
+        for (let repeat = -1; repeat <= 1; repeat++) {
+            const offset = repeat * 900 - shift;
+            const peaks = [[0,175],[65,125],[120,100],[175,140],[250,65],[330,125],[405,92],[500,160],[585,112],[675,52],[760,120],[830,145],[900,175]];
+            ctx.beginPath(); ctx.moveTo(offset, 250);
+            peaks.forEach(([x,y]) => ctx.lineTo(offset + x,y)); ctx.lineTo(offset + 900,250); ctx.closePath(); ctx.fillStyle='#36516b'; ctx.fill();
+            rect(offset + 238, 75, 28, 8, '#b9ceda'); rect(offset + 248, 65, 8, 10, '#dce8ee');
+            rect(offset + 661, 63, 28, 8, '#b9ceda');
+            text('Y', offset + 680, 120, 22, '#eff4f7');
+        }
+        // Campus buildings, windows, and the carillon silhouette.
+        const scroll = distance * .14 % 1000;
+        for (let rep = -1; rep <= 1; rep++) {
+            const x = rep * 1000 - scroll;
+            for (let i=0; i<5; i++) {
+                const bx=x+i*190, bh=48+(i%3)*12;
+                rect(bx,ground-bh-14,140,bh+14,'#647382'); rect(bx-4,ground-bh-18,148,6,'#85939c');
+                for(let c=0;c<7;c++) for(let r=0;r<2;r++) rect(bx+10+c*18,ground-bh+r*18,8,10,'#bac5c9');
+            }
+            rect(x+520,147,12,153,'#b0b5b0'); rect(x+552,147,12,153,'#b0b5b0');
+            rect(x+516,142,52,7,'#d0d1c7'); rect(x+532,153,20,26,'#45525c');
+            text('BYU',x+212,264,14,'#e9eff3');
+        }
+        rect(0,294,W,7,'#516450'); rect(0,301,W,59,'#363d43'); rect(0,302,W,2,'#9ca9ae');
+        for(let i=0;i<18;i++) rect((i*62-distance%62),325,20,2,'#646b70');
+    }
+    function cosmo() {
+        const x=player.x, y=Math.round(player.y), duck=duckHeld && player.y>=ground;
+        const step=state==='running' && player.y>=ground ? Math.floor(time*12)%2*5 : 0;
+        // Pixel cougar: tan ears, muzzle and tail, royal/navy jersey, white Y.
+        if (duck) {
+            rect(x-9,y-20,15,6,'#ad8050'); rect(x,y-27,32,17,'#0057a8');
+            rect(x+29,y-28,23,20,'#bf9464'); rect(x+32,y-32,7,7,'#bf9464');
+            rect(x+48,y-20,9,9,'#eed7b1'); rect(x+44,y-24,4,4,'#17202a');
+            rect(x+4,y-10,12,10,'#e5e9ee'); rect(x+26,y-9,12,9,'#e5e9ee');
+        } else {
+            rect(x-12,y-29,18,6,'#ad8050'); rect(x-15,y-36,6,12,'#ad8050');
+            rect(x+3,y-33,30,23,'#0057a8'); rect(x+1,y-14,32,8,'#002e5d');
+            rect(x+7,y-60,10,9,'#bf9464'); rect(x+28,y-60,9,9,'#bf9464');
+            rect(x+7,y-54,31,25,'#bf9464'); rect(x+26,y-43,17,13,'#eed7b1');
+            rect(x+31,y-49,4,4,'#0e1824'); rect(x+39,y-42,5,4,'#342a26');
+            rect(x+16,y-29,4,5,'#fff'); rect(x+24,y-29,4,5,'#fff'); rect(x+20,y-24,4,9,'#fff');
+            rect(x+5,y-10-step,10,10+step,'#bf9464'); rect(x+25,y-15+step,10,15-step,'#bf9464');
+            rect(x+3,y-4-step,15,5,'#eff3f8'); rect(x+24,y-4,16,5,'#eff3f8');
+            rect(x+34,y-29+step,7,13,'#bf9464');
+        }
+    }
+    function wheel(x,y) {
+        rect(x+4,y,12,3,'#b9c8d2'); rect(x,y+4,3,12,'#b9c8d2'); rect(x+17,y+4,3,12,'#b9c8d2'); rect(x+4,y+17,12,3,'#b9c8d2');
+    }
+    function obstacle(o) {
+        const x=Math.round(o.x),y=o.y;
+        switch(o.name) {
+        case 'bicycle':
+            wheel(x,y+18); wheel(x+39,y+18);
+            rect(x+10,y+22,34,4,'#48c8d9'); rect(x+18,y+8,4,17,'#48c8d9'); rect(x+40,y+2,4,25,'#48c8d9'); rect(x+35,y,13,4,'#dbe7f0'); rect(x+12,y+5,14,4,'#dbe7f0'); break;
+        case 'bird': {
+            const flap=Math.floor(time*9)%2 ? -8 : 3;
+            rect(x+10,y+7,24,10,'#e5e6e2'); rect(x+30,y+3,9,9,'#d3d7d9'); rect(x+39,y+7,5,4,'#efb451');
+            rect(x+13,y+flap,7,14,'#b0bac1'); rect(x+3,y+flap+5,13,5,'#d5dce2'); rect(x+33,y+5,3,3,'#142030'); break;
+        }
+        case 'scooter':
+            rect(x+2,y+31,38,5,'#71d2a0'); rect(x+29,y+2,4,31,'#71d2a0'); rect(x+24,y,14,4,'#eee'); rect(x+3,y+36,8,6,'#151a24'); rect(x+32,y+36,8,6,'#151a24'); break;
+        case 'sprinkler':
+            rect(x+9,y+25,14,11,'#90b298'); rect(x+4,y+22,24,5,'#c1d8cb');
+            for(let i=0;i<4;i++) { rect(x-5+i*8,y+4+Math.abs(i-1)*5,4,5,'#7cd7f9'); } break;
+        case 'books':
+            rect(x,y+25,38,12,'#b94f59'); rect(x+5,y+13,30,12,'#ddb45b'); rect(x+2,y+1,32,12,'#577fa9');
+            rect(x+7,y+4,24,5,'#eee3ca'); rect(x+10,y+16,22,5,'#eee3ca'); rect(x+5,y+28,29,5,'#eee3ca'); break;
+        case 'barrier':
+            rect(x+5,y+4,5,36,'#bbb'); rect(x+42,y+4,5,36,'#bbb'); rect(x,y+6,52,18,'#e99442');
+            for(let i=0;i<4;i++) rect(x+3+i*14,y+7,7,16,'#f6e4bd'); break;
+        case 'banner':
+            rect(x,y,66,24,'#0057a8'); rect(x,y,66,3,'#eee'); rect(x,y+21,66,3,'#eee'); text('GO BYU',x+33,y+16,12,'#fff','center'); break;
+        }
+    }
+    function draw() {
+        ctx.imageSmoothingEnabled=false; backdrop(); obstacles.forEach(obstacle); cosmo();
+        if (state!=='running') {
+            rect(220,100,460,102,'#102134');
+            text(state==='ready'?'COSMO CAMPUS RUN':state==='paused'?'HALFTIME':'RUN OVER',450,136,24,'#fff','center');
+            text(state==='ready'?'START RUN TO HIT THE TRAIL':state==='paused'?'PRESS P OR RESUME':`SCORE ${Math.floor(distance/12)}  /  SPACE TO RETRY`,450,169,14,'#b8d5ed','center');
+        }
+    }
+    function frame(now) {
+        let elapsed = previous ? Math.min((now-previous)/1000,.08) : 0; previous=now;
+        // Small physics steps prevent missed collisions when a frame arrives late.
+        while(elapsed>0 && state==='running') { const dt=Math.min(elapsed,1/120); update(dt); elapsed-=dt; }
+        draw(); requestAnimationFrame(frame);
+    }
+    startButton.addEventListener('click',()=>{ start(); canvas.focus({preventScroll:true}); });
+    pauseButton.addEventListener('click',pause);
+    document.getElementById('jump-game').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
+    const duckButton=document.getElementById('duck-game');
+    duckButton.addEventListener('pointerdown',e=>{ e.preventDefault(); duckButton.setPointerCapture(e.pointerId); if(state==='running') duckHeld=true; });
+    for(const event of ['pointerup','pointercancel','lostpointercapture']) duckButton.addEventListener(event,()=>{duckHeld=false;});
+    window.addEventListener('keydown',e=>{
+        if (!['Space','ArrowUp','ArrowDown','KeyP'].includes(e.code)) return;
+        // Native buttons retain Space activation instead of accidentally jumping.
+        if (e.target.tagName==='BUTTON' || e.target.tagName==='A') return;
+        e.preventDefault();
+        if(e.code==='ArrowDown') { if(state==='running') duckHeld=true; }
+        else if(!e.repeat) { if(e.code==='KeyP') pause(); else jump(); }
+    });
+    window.addEventListener('keyup',e=>{if(e.code==='ArrowDown') duckHeld=false;});
+    window.addEventListener('blur',()=>{duckHeld=false;if(state==='running')pause();});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden && state==='running')pause();});
+    requestAnimationFrame(frame);
+})();
+    </script>
+</body>
+</html>

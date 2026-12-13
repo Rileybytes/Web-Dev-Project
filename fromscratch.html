@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Scratch: My Youtube Channel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/fromscratch.css">
+</head>
+<body>
+    <div class="channel-header">
+        <img
+            class="channel-avatar"
+            src="assets/img/channel-avatar.jpg"
+            alt="Rileybytes channel profile picture"
+        >
+
+        <div class="channel-info">
+            <p class="channel-label">A Tour of my Youtube Channel</p>
+            <h1>Rileybytes</h1>
+            <p class="channel-stats">@Rileybytes · 11.9K subscribers · 11 videos</p>
+            <h3>Channel Description</h3>
+            <p class="channel-description">very serious roblox development.</p>
+            <!-- Link to the channel -->
+            <a class="channel-button" href="https://www.youtube.com/@Rileybytes" target="_blank" rel="noopener noreferrer">Visit Channel</a>
+        </div>
+        <div class="channel-about" id="about-channel">
+            <h2>What it's all about...</h2>
+            <p>From 2024 to 2025, I posted programming tutorials to Youtube. This centered around Roblox, a platform of games I grew up playing.</p>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <nav class="channel-nav" aria-label="Channel sections">
+            <a href="#featured" class="home-tab">Home</a>
+            <a href="#thumbnails">Thumbnails</a>
+            <a href="#video-topics">Video Topics</a>
+            <a href="#channel-data">Data</a>
+        </nav>
+        <div class="content-section featured-video" id="featured">
+            <div class="featured-player">
+                <!-- embed the youtube video -->
+                <iframe
+                    src="https://www.youtube.com/embed/u404sKevMPU"
+                    title="How to make Animated Opening Shop Gui in Roblox (2024)"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen>
+                </iframe>
+            </div>
+            <div class="featured-details">
+                <h2>My Most Viewed Video</h2>
+                <p>As of the time of this assignment, my most-viewed video is "How to make Animated Opening Shop Gui in Roblox (2024)"</p>
+                <p class="video-views">With 135K Views!</p>
+                <a class="video-link" href="https://www.youtube.com/watch?v=u404sKevMPU" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+            </div>
+        </div>
+
+        <div class="content-section" id="thumbnails">
+            <h2>Thumbnail Design</h2>
+            <p>Some of my favorite thumbnails I've created.</p>
+            <div class="thumbnail-gallery">
+                <div class="thumbnail-slot">
+                    <img src="assets/img/stop-using-default-datastores.jpg" alt="Stop Using Default DataStores! Use ProfileStore Instead" loading="lazy" width="1280" height="720">
+                </div>
+                <div class="thumbnail-slot">
+                    <img src="assets/img/give-me-2-minutes.jpg" alt="Give me 2 minutes and I&#x27;ll fix your lighting FOREVER" loading="lazy" width="1280" height="720">
+                </div>
+                <div class="thumbnail-slot">
+                    <img src="assets/img/shiny-ui-buttons.jpg" alt="How To Make Shiny UI Buttons That Pop! | Roblox Tutorial" loading="lazy" width="1280" height="720">
+                </div>
+                <div class="thumbnail-slot">
+                    <img src="assets/img/animated-opening-shop-gui.jpg" alt="How to make Animated Opening Shop Gui in Roblox (2024)" loading="lazy" width="1280" height="720">
+                </div>
+                <div class="thumbnail-slot">
+                    <img src="assets/img/sell-developer-products.jpg" alt="Sell Developer Products EASILY with ProfileStore (Roblox Tutorial)" loading="lazy" width="1280" height="720">
+                </div>
+                <div class="thumbnail-slot">
+                    <img src="assets/img/perfect-ui-animations.jpg" alt="How to make PERFECT UI Animations (Pet Sim 99 Style) - Part 3" loading="lazy" width="1280" height="720">
+                </div>
+            </div>
+        </div>
+    
+
+        <div class="content-section video-topics" id="video-topics">
+            <!-- Video topics: space these better, link each list item to the video -->
+            <h2>Video Topics</h2>
+            <p>I made videos on a number of subjects. Here are a few:</p>
+            <ol role="list">
+                <li class="topic-post">
+                    <div class="post-author">
+                        <img src="assets/img/channel-avatar.jpg" alt="" width="32" height="32">
+                        <span>Rileybytes</span>
+                    </div>
+                    <h3>User Interface Development</h3>
+                    <ul>
+                        <li><a href="https://www.youtube.com/watch?v=u404sKevMPU" target="_blank" rel="noopener noreferrer">How to make Animated Opening Shop Gui in Roblox (2024)</a></li>
+                        <li><a href="https://www.youtube.com/watch?v=4ki3i4JnMNk" target="_blank" rel="noopener noreferrer">How To Make PET SIM 99 Shop in Roblox Studio!</a></li>
+                        <li><a href="https://www.youtube.com/watch?v=8F3oW_Z6ffE" target="_blank" rel="noopener noreferrer">How To Make Shiny UI Buttons That Pop! | Roblox Tutorial</a></li>
+                    </ul>
+                </li>
+                <li class="topic-post">
+                    <div class="post-author">
+                        <img src="assets/img/channel-avatar.jpg" alt="" width="32" height="32">
+                        <span>Rileybytes</span>
+                    </div>
+                    <h3>Setting up Data Storage</h3>
+                    <ul>
+                        <li><a href="https://www.youtube.com/watch?v=m2SP_TLeWHI" target="_blank" rel="noopener noreferrer">Stop Using Default DataStores! Use ProfileStore Instead</a></li>
+                        <li><a href="https://www.youtube.com/watch?v=8FIj3gmP5Ls" target="_blank" rel="noopener noreferrer">Sell Developer Products EASILY with ProfileStore (Roblox Tutorial)</a></li>
+                        <li><a href="https://www.youtube.com/watch?v=JZhSdLrEBZw" target="_blank" rel="noopener noreferrer">How to make Gamepass System with ProfileStore | Roblox Studio Tutorial</a></li>
+                    </ul>
+                </li>
+                <li class="topic-post">
+                    <div class="post-author">
+                        <img src="assets/img/channel-avatar.jpg" alt="" width="32" height="32">
+                        <span>Rileybytes</span>
+                    </div>
+                    <h3>Crossover Dev-tainment</h3>
+                    <ul>
+                        <li><a href="https://www.youtube.com/watch?v=Gw2FwndwnOg" target="_blank" rel="noopener noreferrer">Can 6 DEVS Make GROW A GARDEN Without Communicating?</a></li>
+                        <li><a href="https://www.youtube.com/watch?v=TZMbmGAJRN0" target="_blank" rel="noopener noreferrer">Can 6 DEVS Make SQUID GAME Without Communicating?</a></li>
+                        <li><a href="https://www.youtube.com/watch?v=gUMgdNm7_X0" target="_blank" rel="noopener noreferrer">Can 6 DEVS Make PET SIMULATOR Without Communicating?</a></li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+        
+        <div class="content-section tableau-section" id="channel-data">
+            <h2>Tableau: Data on Youtube</h2>
+            <div class="tableau-embed">
+                <div class='tableauPlaceholder' id='viz1797131947945' style='position: relative'><noscript><a href='#'><img alt='viz ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Th&#47;TheMostSubscribedYouTubeChannels&#47;viz&#47;1_rss.png' style='border: none' /></a></noscript><object class='tableauViz'  style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='site_root' value='' /><param name='name' value='TheMostSubscribedYouTubeChannels&#47;viz' /><param name='tabs' value='no' /><param name='toolbar' value='yes' /><param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Th&#47;TheMostSubscribedYouTubeChannels&#47;viz&#47;1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /></object></div>                <script type='text/javascript'>                    var divElement = document.getElementById('viz1797131947945');                    var vizElement = divElement.getElementsByTagName('object')[0];                    vizElement.style.width='1600px';vizElement.style.height='1037px';                    var scriptElement = document.createElement('script');                    scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';                    vizElement.parentNode.insertBefore(scriptElement, vizElement);                </script>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Return to
+        <a href="index.html">Homepage</a>
+        <a href="webapp.html">Web App</a>
+    </footer>
+</body>
+</html>
